@@ -92,7 +92,7 @@ class MyDocument extends Document {
           <meta name="msapplication-TileColor" content="#262626" />
           <meta name="msapplication-TileImage" content="/ms-icon-144x144.png" />
           <meta name="theme-color" content="#D79921" />
-          <meta name="description" content="codedeep.ly | Sam Thacker" />
+          <meta name="description" content="codedeep.ly | Sierra Thacker" />
         </Head>
 
         <body>
