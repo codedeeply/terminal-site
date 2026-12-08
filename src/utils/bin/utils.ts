@@ -437,7 +437,7 @@ export const banner = (args?: string[]): string => {
   ╚██████╗╚██████╔╝██████╔╝███████╗██████╔╝███████╗███████╗██║██╗  ███████╗██║   
    ╚═════╝ ╚═════╝ ╚═════╝ ╚══════╝╚═════╝ ╚══════╝╚══════╝╚═╝╚═╝  ╚══════╝╚═╝  v${packageJson.version}
 
-                              [ .: aka Sam Thacker :. ]
+                            [ .: aka Sierra Thacker :. ]
                               
 Quick reference: 'about', 'email', 'portfolio', 'gpg'
 Type 'help' to see list of available commands.
