@@ -1,4 +1,5 @@
 module.exports = {
+  ignorePatterns: ['out/'],
   plugins: ['prettier'],
   extends: ['next/core-web-vitals'],
   rules: {
