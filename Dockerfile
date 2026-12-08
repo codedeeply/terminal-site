@@ -14,7 +14,11 @@ RUN yarn build
 
 # Static files only: no Node server at runtime.
 FROM nginxinc/nginx-unprivileged:1.29-alpine AS runner
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# The image renders templates with envsubst at startup. Only ORIGIN_AUTH_TOKEN
+# is substituted so nginx's own $variables are left alone.
+ENV NGINX_ENVSUBST_FILTER=ORIGIN_AUTH_TOKEN
+COPY --chmod=755 nginx/05-require-origin-token.sh /docker-entrypoint.d/05-require-origin-token.sh
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=builder /build/out /usr/share/nginx/html
 
 EXPOSE 3000
