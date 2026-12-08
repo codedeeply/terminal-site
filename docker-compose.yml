@@ -11,9 +11,12 @@ services:
     container_name: terminal
     restart: unless-stopped
     # Static export served by nginx on port 3000. NEXT_PUBLIC_* values are
-    # inlined at build time, so runtime environment variables have no effect.
+    # inlined at build time. ORIGIN_AUTH_TOKEN is required at runtime: requests
+    # without a matching X-Origin-Auth header get 403 (see nginx/).
+    environment:
+      - ORIGIN_AUTH_TOKEN=${ORIGIN_AUTH_TOKEN:?set ORIGIN_AUTH_TOKEN (openssl rand -hex 32)}
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/healthz"]
       interval: 30s
       timeout: 5s
       retries: 3
