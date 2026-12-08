@@ -93,6 +93,8 @@ class MyDocument extends Document {
           <meta name="msapplication-TileImage" content="/ms-icon-144x144.png" />
           <meta name="theme-color" content="#D79921" />
           <meta name="description" content="codedeep.ly | Sierra Thacker" />
+          {/* Alias domains mirror this site; point search engines at the primary. */}
+          <link rel="canonical" href="https://codedeep.ly/" />
         </Head>
 
         <body>
