@@ -15,11 +15,20 @@ if [ -z "${E2E_SKIP_BUILD:-}" ]; then
 fi
 
 # Fail closed: the container must refuse to start without a valid token.
-if docker run --rm -e ORIGIN_AUTH_TOKEN=short "$image" >/dev/null 2>&1; then
-  echo "FAIL container started with an invalid token"
+# Run detached and poll, so a regression that lets nginx start can't hang CI.
+bad=$(docker run -d -e ORIGIN_AUTH_TOKEN=short "$image")
+for _ in $(seq 1 15); do
+  [ "$(docker inspect -f '{{.State.Running}}' "$bad")" = "false" ] && break
+  sleep 1
+done
+running=$(docker inspect -f '{{.State.Running}}' "$bad")
+code=$(docker inspect -f '{{.State.ExitCode}}' "$bad")
+docker rm -f "$bad" >/dev/null 2>&1 || true
+if [ "$running" != "false" ] || [ "$code" = "0" ]; then
+  echo "FAIL container accepted an invalid token (running=$running exit=$code)"
   exit 1
 fi
-echo "ok   container refuses an invalid token"
+echo "ok   container refuses an invalid token (exit $code)"
 
 docker rm -f "$name" >/dev/null 2>&1 || true
 docker run -d --name "$name" -p "127.0.0.1:$port:3000" \
