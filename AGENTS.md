@@ -19,7 +19,8 @@ One card = one branch; use the card's git branch name (`feature/sle-<n>-...`).
 | `yarn test:e2e`  | Builds the Docker image, runs it, then `scripts/smoke.sh` and Playwright (`e2e/`) |
 
 Run `yarn install --frozen-lockfile` first if eslint is missing. `yarn test:e2e`
-needs Docker. Env knobs: `E2E_IMAGE`, `E2E_SKIP_BUILD=1`, `E2E_PORT`. Extra
+needs Docker and a Playwright Chromium on the host; install it once with
+`yarn playwright install --with-deps chromium`. Env knobs: `E2E_IMAGE`, `E2E_SKIP_BUILD=1`, `E2E_PORT`. Extra
 args go to `playwright test`.
 
 ## CI gate
@@ -53,14 +54,16 @@ resolved (CodeRabbit reviews each PR). Resolve or fix threads before merging.
    async commands don't drop entries. Keep it that way; `e2e/terminal.spec.ts`
    tests the ordering.
 
-`about` fetches the bio from `config.json` `bioUrl`; `weather` and `quote` call
-external APIs. E2E tests stub or block third-party requests.
+`about` fetches the bio from `config.json` `bioUrl` and `weather` calls an
+external API; E2E tests stub or block those third-party requests. `quote` picks
+from the bundled `technologyQuotes` in `src/api/quotes.ts`, with no network.
 
 ## Deploy
 
 Every push to `master` deploys automatically. Hosting is managed outside this
-repo. The container needs `ORIGIN_AUTH_TOKEN` (32+ chars) at runtime and fails
-closed without it; requests without a matching `X-Origin-Auth` header get 403,
+repo. The container needs `ORIGIN_AUTH_TOKEN` at runtime (32–128 characters,
+`A-Za-z0-9_-` only; `openssl rand -hex 32` works) and refuses to start
+otherwise; requests without a matching `X-Origin-Auth` header get 403,
 except `/healthz`.
 
 Never commit hosting details: origin hostnames, tokens, account or app IDs.
