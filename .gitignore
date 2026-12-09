@@ -54,3 +54,6 @@ _static/
 /playwright-report/
 /playwright/.cache/
 e2e-container.log
+
+# Private agent notes (hosting details); never commit
+AGENTS.local.md

@@ -67,7 +67,7 @@ otherwise; requests without a matching `X-Origin-Auth` header get 403,
 except `/healthz`.
 
 Never commit hosting details: origin hostnames, tokens, account or app IDs.
-Those live in `AGENTS.local.md`, which is untracked (`.git/info/exclude`).
+Those live in `AGENTS.local.md`, which `.gitignore` excludes.
 
 ## Conventions
 
