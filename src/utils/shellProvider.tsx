@@ -8,7 +8,7 @@ interface ShellContextType {
   command: string;
   lastCommandIndex: number;
 
-  setHistory: (output: string) => void;
+  setHistory: (output: string, commandText?: string) => void;
   setCommand: (command: string) => void;
   setLastCommandIndex: (index: number) => void;
   execute: (command: string) => Promise<void>;
@@ -40,13 +40,19 @@ export const ShellProvider: React.FC<ShellProviderProps> = ({ children }) => {
     }
   }, [command, init]);
 
-  const setHistory = (output: string) => {
-    _setHistory([
-      ...history,
+  // Functional update so output from a slow (async) command doesn't drop
+  // entries added while it was pending. The command text is captured per
+  // invocation by the caller when available.
+  const setHistory = (
+    output: string,
+    commandText: string = command.split(' ').slice(1).join(' '),
+  ) => {
+    _setHistory((prev) => [
+      ...prev,
       {
-        id: history.length,
+        id: prev.length,
         date: new Date(),
-        command: command.split(' ').slice(1).join(' '),
+        command: commandText,
         output,
       },
     ]);
@@ -67,30 +73,37 @@ export const ShellProvider: React.FC<ShellProviderProps> = ({ children }) => {
   };
 
   const execute = async () => {
-    const [cmd, ...args] = command.split(' ').slice(1);
+    const commandText = command.split(' ').slice(1).join(' ');
+    const [cmd, ...args] = commandText.split(' ');
 
     switch (cmd) {
       case 'theme':
         //const output = await bin.theme(args, setTheme);
         //setHistory(output);
-        setHistory(`Command not found: ${cmd}. Try 'help' to get started.`);
+        setHistory(
+          `Command not found: ${cmd}. Try 'help' to get started.`,
+          commandText,
+        );
         break;
       case 'clear':
         clearHistory();
         break;
       case '':
-        setHistory('');
+        setHistory('', commandText);
         break;
       default: {
         if ((await (await bin.getAllowedCommands(null)).indexOf(cmd)) === -1) {
-          setHistory(`Command not found: ${cmd}. Try 'help' to get started.`);
+          setHistory(
+            `Command not found: ${cmd}. Try 'help' to get started.`,
+            commandText,
+          );
         } else {
           try {
             const output = await bin[cmd](args);
 
-            setHistory(output);
+            setHistory(output, commandText);
           } catch (error) {
-            setHistory(error.message);
+            setHistory(error.message, commandText);
           }
         }
       }
