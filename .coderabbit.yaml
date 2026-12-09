@@ -1,0 +1,109 @@
+# CodeRabbit config for the codedeep.ly terminal site.
+# Adapted from the Sierra Labs standard. Schema: https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+
+# Hard cap: 250 characters (schema maxLength). Over it, CodeRabbit rejects the
+# WHOLE file and silently reviews on defaults.
+tone_instructions: >-
+  Public static Next.js terminal site served by nginx behind an origin token.
+  Look for leaked hosting details or secrets, origin-lock bypasses, XSS in
+  command output and gates that pass without running. Cite file and line.
+
+reviews:
+  profile: assertive
+  high_level_summary: true
+  review_status: true
+  collapse_walkthrough: false
+  changed_files_summary: true
+  estimate_code_review_effort: true
+  sequence_diagrams: false
+  poem: false
+  abort_on_close: true
+
+  auto_review:
+    # OFF: every push would re-trigger a full review and use up the plan's
+    # review allowance. Add the `coderabbit-review` label to a PR when it is
+    # ready; with enabled: false a matching label is what starts the review.
+    # After that, ask again with `@coderabbitai review`.
+    enabled: false
+    labels:
+      - coderabbit-review
+    drafts: false
+    auto_incremental_review: false
+
+  path_filters:
+    - '!yarn.lock'
+    - '!out/**'
+    - '!public/**/*.png'
+    - '!public/**/*.ico'
+    - '!public/**/*.svg'
+    - '!public/PGP.txt'
+
+  path_instructions:
+    - path: 'nginx/**'
+      instructions: >-
+        Every request except /healthz must return 403 unless X-Origin-Auth
+        matches ORIGIN_AUTH_TOKEN, and the container must refuse to start
+        without a valid token. Flag any location, rewrite or error page that
+        serves content before the token check.
+
+    - path: 'Dockerfile'
+      instructions: >-
+        The runtime image must stay unprivileged (nginx-unprivileged, port 3000)
+        and must not bake in tokens, hostnames or build secrets.
+
+    - path: '.github/workflows/**'
+      instructions: >-
+        A gate that can report success without doing the work is worse than no
+        gate. Flag any step where a missing tool, an empty result or a skipped
+        step yields a pass. Third-party actions must be pinned to a commit SHA.
+
+    - path: 'scripts/**'
+      instructions: >-
+        Scripts run in CI and locally. Flag unquoted variables, missing
+        `set -euo pipefail`, checks that pass on curl errors, and anything that
+        prints the origin token.
+
+    - path: 'src/utils/bin/**'
+      instructions: >-
+        Every export from src/utils/bin becomes a terminal command; helpers must
+        be in commandBlacklist. Output is rendered as HTML, so flag any user
+        input or fetched text reaching the output without escaping.
+
+    - path: 'src/utils/shellProvider.tsx'
+      instructions: >-
+        setHistory must keep its functional update so slow async commands do not
+        drop history entries; e2e/terminal.spec.ts tests the ordering.
+
+    - path: 'e2e/**'
+      instructions: >-
+        E2E tests must not reach third-party services; stub or block them with
+        page.route. Flag fixed sleeps where a web-first assertion would do.
+
+    - path: 'package.json'
+      instructions: >-
+        Every entry in resolutions needs a reason (an advisory or a breaking
+        upstream). Flag pins that cross a major version without one.
+
+    - path: '**/*.md'
+      instructions: >-
+        Docs are public. Flag origin hostnames, tokens, account, zone or app IDs.
+
+  tools:
+    eslint:
+      enabled: true
+    gitleaks:
+      enabled: true
+    hadolint:
+      enabled: true
+    shellcheck:
+      enabled: true
+    yamllint:
+      enabled: true
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  learnings:
+    scope: local
