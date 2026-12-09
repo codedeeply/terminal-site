@@ -36,8 +36,8 @@
   "devDependencies": {
     "@types/node": "^22.19.0",
     "@types/react": "^19.2.8",
-    "@typescript-eslint/eslint-plugin": "^8.47.0",
-    "@typescript-eslint/parser": "^8.47.0",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "autoprefixer": "^10.4.21",
     "eslint": "^8.57.1",
     "eslint-config-next": "^15.5.29",
@@ -49,12 +49,20 @@
     "serve": "^14",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.9.3",
-    "vitest": "^4.0.0"
+    "vitest": "^4.1.12"
   },
   "resolutions": {
     "next/postcss": "^8.5.26",
     "**/source-map-js": "^1.2.2",
     "next/sharp": "^0.35.6",
-    "cowsay-browser/**/minimist": "0.2.4"
+    "cowsay-browser/**/minimist": "0.2.4",
+    "**/cross-spawn": "^7.1.1",
+    "**/js-yaml": "^4.3.2",
+    "eslint/**/brace-expansion": "^1.1.22",
+    "**/@typescript-eslint/eslint-plugin": "^8.75.0",
+    "**/@typescript-eslint/parser": "^8.75.0",
+    "**/postcss-selector-parser": "^6.1.6",
+    "vitest/**/vite": "^8.2.4",
+    "**/flat-cache/rimraf": "^6.1.4"
   }
 }
